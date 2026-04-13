@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Glass Doctor</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{
+      background:#08111f;
+      color:#fff;
+      font-family:'Segoe UI',system-ui,sans-serif;
+      overflow-x:hidden;
+    }
+
+    section{scroll-margin-top:100px;}
+
+    :root{
+      --primary:#1f4fa3;
+      --primary-2:#2f6fd6;
+      --primary-soft:rgba(31,79,163,0.16);
+      --text-main:#ffffff;
+      --text-muted:rgba(255,255,255,0.55);
+      --bg-main:#08111f;
+      --panel:#0d1728;
+      --panel-2:#12203a;
+      --beam-1:rgba(255,255,255,0.18);
+      --beam-2:rgba(140,190,255,0.10);
+      --beam-3:rgba(47,111,214,0.18);
+      --success:#78a81e;
+      --gold:#f2c94c;
+    }
+
+    .aurora-bg{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      overflow:hidden;
+      background:#08111f;
+    }
+
+    .aurora-layer{
+      position:absolute;
+      inset:-20%;
+      pointer-events:none;
+      will-change:transform,background-position;
+    }
+
+    .aurora-one{
+      background:
+        repeating-linear-gradient(
+          105deg,
+          transparent 0%,
+          transparent 22%,
+          rgba(255,255,255,0.10) 28%,
+          rgba(255,255,255,0.18) 30%,
+          rgba(255,255,255,0.10) 32%,
+          transparent 38%,
+          transparent 50%,
+          rgba(47,111,214,0.12) 56%,
+          rgba(47,111,214,0.20) 58%,
+          rgba(47,111,214,0.12) 60%,
+          transparent 66%
+        );
+      background-size:400% 400%;
+      mix-blend-mode:screen;
+      filter:blur(4px);
+      animation:auroraShift 18s ease-in-out infinite alternate;
+      mask-image:radial-gradient(ellipse 80% 55% at 50% 0%, black 30%, transparent 80%);
+      -webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%, black 30%, transparent 80%);
+    }
+
+    .aurora-two{
+      background:
+        repeating-linear-gradient(
+          95deg,
+          transparent 0%,
+          transparent 30%,
+          rgba(255,255,255,0.06) 36%,
+          rgba(180,210,255,0.12) 40%,
+          rgba(255,255,255,0.06) 44%,
+          transparent 50%,
+          transparent 64%,
+          rgba(47,111,214,0.08) 70%,
+          rgba(47,111,214,0.16) 73%,
+          rgba(47,111,214,0.08) 76%,
+          transparent 82%
+        );
+      background-size:350% 350%;
+      mix-blend-mode:screen;
+      filter:blur(8px);
+      animation:auroraShiftReverse 24s ease-in-out infinite alternate;
+      mask-image:radial-gradient(ellipse 100% 40% at 70% 0%, black 20%, transparent 75%);
+      -webkit-mask-image:radial-gradient(ellipse 100% 40% at 70% 0%, black 20%, transparent 75%);
+    }
+
+    .aurora-three{
+      position:absolute;
+      inset:-20%;
+      background:
+        radial-gradient(ellipse 60% 35% at 30% 5%, rgba(255,255,255,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 25% at 75% 8%, rgba(47,111,214,0.14) 0%, transparent 55%);
+      animation:auroraGlow 12s ease-in-out infinite alternate;
+      mix-blend-mode:screen;
+    }
+
+    .aurora-vignette{
+      position:absolute;
+      inset:0;
+      background:radial-gradient(ellipse at center top, transparent 20%, rgba(0,0,0,0.45) 70%, rgba(0,0,0,0.78) 100%);
+      pointer-events:none;
+    }
+
+    @keyframes auroraShift{
+      0%{background-position:0% 50%;transform:translate3d(0,0,0) rotate(0deg);}
+      100%{background-position:100% 50%;transform:translate3d(-3%,2%,0) rotate(1deg);}
+    }
+    @keyframes auroraShiftReverse{
+      0%{background-position:100% 50%;transform:translate3d(0,0,0) rotate(0deg);}
+      100%{background-position:0% 50%;transform:translate3d(3%,-2%,0) rotate(-1deg);}
+    }
+    @keyframes auroraGlow{
+      0%{opacity:0.7;transform:scale(1);}
+      100%{opacity:1;transform:scale(1.05);}
+    }
+
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(14px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+
+    nav{
+      position:fixed;
+      top:0;left:0;right:0;
+      z-index:100;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:20px 60px;
+      background:rgba(8,17,31,0.55);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+
+    .logo{display:flex;align-items:center;gap:12px;}
+    .logo img{
+      height:44px;
+      width:auto;
+      display:block;
+    }
+    .logo-fallback{
+      width:42px;height:42px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+      font-weight:900;
+      color:#fff;
+      letter-spacing:-0.03em;
+      flex-shrink:0;
+      box-shadow:0 8px 20px rgba(47,111,214,0.25);
+    }
+    .logo-text{
+      font-size:15px;
+      font-weight:700;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      line-height:1.2;
+    }
+    .logo-text span{
+      display:block;
+      font-size:10px;
+      font-weight:400;
+      color:rgba(255,255,255,0.4);
+      letter-spacing:0.12em;
+      margin-top:2px;
+    }
+
+    .nav-links{display:flex;gap:30px;}
+    .nav-links a{
+      color:rgba(255,255,255,0.72);
+      text-decoration:none;
+      font-size:13px;
+      letter-spacing:0.04em;
+      transition:color .25s ease, opacity .25s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a.active{color:#fff;}
+
+    .nav-cta,.btn-primary,.btn-ghost,.emergency-band a,.form-submit,.trust-btn{
+      transition:
+        transform .22s ease,
+        box-shadow .22s ease,
+        background-color .22s ease,
+        border-color .22s ease,
+        color .22s ease,
+        opacity .22s ease;
+      will-change:transform;
+    }
+
+    .nav-cta{
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#fff;
+      padding:10px 22px;
+      border-radius:100px;
+      font-size:13px;
+      font-weight:700;
+      text-decoration:none;
+      letter-spacing:0.02em;
+      box-shadow:0 10px 24px rgba(47,111,214,0.18);
+    }
+    .nav-cta:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 28px rgba(47,111,214,0.28);
+    }
+    .nav-cta:active{transform:translateY(0) scale(0.98);}
+
+    .hero{
+      position:relative;
+      z-index:10;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:0 40px;
+    }
+    .hero-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:rgba(47,111,214,0.12);
+      border:1px solid rgba(47,111,214,0.28);
+      padding:7px 18px;
+      border-radius:100px;
+      font-size:11px;
+      color:#8ebcff;
+      letter-spacing:0.1em;
+      text-transform:uppercase;
+      margin-bottom:28px;
+      animation:fadeUp .7s ease both;
+    }
+    .hero-badge::before{
+      content:'';
+      width:6px;height:6px;
+      background:#8ebcff;
+      border-radius:50%;
+      animation:pulse 2s infinite;
+    }
+
+    .hero h1{
+      font-size:72px;
+      font-weight:800;
+      line-height:1.0;
+      letter-spacing:-0.04em;
+      margin-bottom:20px;
+      animation:fadeUp .9s ease .08s both;
+    }
+    .hero h1 em{
+      font-style:normal;
+      color:var(--primary-2);
+      text-shadow:0 0 32px rgba(47,111,214,0.35);
+    }
+    .hero-sub{
+      font-size:16px;
+      color:rgba(255,255,255,0.68);
+      line-height:1.8;
+      max-width:620px;
+      margin-bottom:44px;
+      font-weight:300;
+      animation:fadeUp .9s ease .16s both;
+    }
+
+    .btn-row{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+      animation:fadeUp .9s ease .24s both;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#fff;
+      padding:15px 36px;
+      border-radius:100px;
+      font-size:14px;
+      font-weight:700;
+      text-decoration:none;
+      box-shadow:0 0 0 rgba(0,0,0,0);
+    }
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(47,111,214,0.34);
+    }
+    .btn-primary:active{transform:translateY(0) scale(0.97);}
+
+    .btn-ghost{
+      border:1px solid rgba(255,255,255,0.18);
+      color:rgba(255,255,255,0.86);
+      padding:15px 36px;
+      border-radius:100px;
+      font-size:14px;
+      text-decoration:none;
+      background:rgba(255,255,255,0.03);
+    }
+    .btn-ghost:hover{
+      transform:translateY(-2px);
+      border-color:rgba(255,255,255,0.34);
+      color:#fff;
+      background:rgba(255,255,255,0.06);
+    }
+    .btn-ghost:active{transform:translateY(0) scale(0.97);}
+
+    .stats-bar{
+      position:relative;
+      z-index:10;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:1px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.06);
+      margin:56px 60px 0;
+    }
+    .stat-item{
+      background:var(--panel-2);
+      padding:28px 20px;
+      text-align:center;
+    }
+    .stat-item .n{
+      font-size:32px;
+      font-weight:800;
+      letter-spacing:-0.03em;
+      color:#fff;
+      line-height:1;
+    }
+    .stat-item .l{
+      font-size:10px;
+      color:rgba(255,255,255,0.4);
+      margin-top:6px;
+      letter-spacing:0.1em;
+      text-transform:uppercase;
+      line-height:1.4;
+    }
+    .stat-item.highlight .n{color:#8ebcff;}
+
+    .trust-band{
+      position:relative;
+      z-index:10;
+      background:var(--panel);
+      border-top:1px solid rgba(255,255,255,0.05);
+      padding:28px 60px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:28px;
+      flex-wrap:wrap;
+    }
+    .trust-badge{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 24px;
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:12px;
+      background:rgba(255,255,255,0.03);
+    }
+    .trust-score{
+      font-size:22px;
+      font-weight:800;
+      color:var(--success);
+    }
+    .trust-copy{
+      font-size:13px;
+      color:rgba(255,255,255,0.7);
+    }
+    .trust-btn{
+      background:var(--success);
+      color:#fff;
+      padding:12px 22px;
+      border-radius:100px;
+      text-decoration:none;
+      font-weight:700;
+      font-size:13px;
+      box-shadow:0 8px 18px rgba(120,168,30,0.18);
+    }
+    .trust-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 12px 24px rgba(120,168,30,0.25);
+    }
+    .trust-btn:active{transform:translateY(0) scale(0.98);}
+
+    .services{
+      position:relative;
+      z-index:10;
+      padding:100px 60px;
+      background:linear-gradient(to bottom,var(--panel),var(--panel));
+    }
+    .section-header{margin-bottom:52px;}
+    .s-label{
+      font-size:11px;
+      letter-spacing:0.14em;
+      text-transform:uppercase;
+      color:#8ebcff;
+      margin-bottom:10px;
+    }
+    .s-title{
+      font-size:36px;
+      font-weight:700;
+      letter-spacing:-0.03em;
+    }
+    .services-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:1px;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.05);
+    }
+    .s-card{
+      background:var(--panel-2);
+      padding:38px 30px;
+      transition:background 0.3s, transform .25s ease;
+      position:relative;
+    }
+    .s-card::before{
+      content:'';
+      position:absolute;
+      top:0;left:0;right:0;
+      height:2px;
+      background:var(--primary-2);
+      transform:scaleX(0);
+      transition:transform 0.3s;
+      transform-origin:left;
+    }
+    .s-card:hover{
+      background:#162746;
+      transform:translateY(-2px);
+    }
+    .s-card:hover::before{transform:scaleX(1);}
+    .s-num{
+      font-size:11px;
+      color:rgba(255,255,255,0.18);
+      letter-spacing:0.1em;
+      margin-bottom:20px;
+    }
+    .s-card h3{
+      font-size:17px;
+      font-weight:600;
+      margin-bottom:10px;
+      letter-spacing:-0.01em;
+    }
+    .s-card p{
+      font-size:13px;
+      color:rgba(255,255,255,0.56);
+      line-height:1.8;
+    }
+
+    .gallery{
+      position:relative;
+      z-index:10;
+      padding:90px 60px;
+      background:#0b1526;
+      border-top:1px solid rgba(255,255,255,0.06);
+    }
+    .gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:40px;
+    }
+    .gallery-item{
+      position:relative;
+      overflow:hidden;
+      border-radius:14px;
+      background:#111;
+      border:1px solid rgba(255,255,255,0.06);
+      min-height:260px;
+    }
+    .gallery-item img{
+      width:100%;
+      height:100%;
+      min-height:260px;
+      object-fit:cover;
+      display:block;
+      transition:transform .45s ease, filter .35s ease;
+      filter:brightness(.92);
+    }
+    .gallery-item:hover img{
+      transform:scale(1.05);
+      filter:brightness(1);
+    }
+
+    .map-section{
+      position:relative;
+      z-index:10;
+      padding:90px 60px;
+      background:var(--panel);
+      border-top:1px solid rgba(255,255,255,0.06);
+    }
+    .map-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:28px;
+      align-items:stretch;
+      margin-top:40px;
+    }
+    .map-card,.location-card{
+      background:var(--panel-2);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:16px;
+      overflow:hidden;
+    }
+    .map-card iframe{
+      width:100%;
+      height:100%;
+      min-height:380px;
+      border:0;
+      display:block;
+    }
+    .location-card{
+      padding:34px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:18px;
+    }
+    .location-card h3{
+      font-size:28px;
+      line-height:1.1;
+      letter-spacing:-0.02em;
+    }
+    .location-card p{
+      color:rgba(255,255,255,0.66);
+      line-height:1.8;
+      font-size:15px;
+    }
+    .location-meta{
+      display:grid;
+      gap:12px;
+    }
+    .location-meta div{
+      color:rgba(255,255,255,0.82);
+      font-size:14px;
+    }
+
+    .emergency-band{
+      position:relative;
+      z-index:10;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      padding:50px 60px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:40px;
+    }
+    .emergency-band h2{font-size:26px;font-weight:800;margin-bottom:8px;}
+    .emergency-band p{font-size:15px;color:rgba(255,255,255,0.82);}
+    .emergency-band a{
+      background:#fff;
+      color:var(--primary);
+      padding:14px 32px;
+      border-radius:100px;
+      font-size:15px;
+      font-weight:700;
+      text-decoration:none;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    .emergency-band a:hover{
+      transform:translateY(-2px);
+      box-shadow:0 12px 24px rgba(255,255,255,0.18);
+    }
+    .emergency-band a:active{transform:translateY(0) scale(0.98);}
+
+    .why{
+      position:relative;
+      z-index:10;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      background:var(--panel);
+      border-top:1px solid rgba(255,255,255,0.06);
+    }
+    .why-left{
+      padding:90px 60px;
+      border-right:1px solid rgba(255,255,255,0.06);
+    }
+    .why-left h2{
+      font-size:38px;
+      font-weight:700;
+      letter-spacing:-0.03em;
+      line-height:1.1;
+      margin-bottom:20px;
+    }
+    .why-left p{
+      font-size:15px;
+      color:rgba(255,255,255,0.62);
+      line-height:1.9;
+      margin-bottom:36px;
+    }
+    .trust-item{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:14px 0;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+    }
+    .trust-item:last-child{border:none;}
+    .trust-dot{
+      width:6px;height:6px;
+      background:var(--primary-2);
+      border-radius:50%;
+      flex-shrink:0;
+    }
+    .trust-item span{
+      font-size:14px;
+      color:rgba(255,255,255,0.72);
+    }
+    .why-right{
+      padding:90px 60px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:0;
+    }
+    .stat-block{
+      padding:30px 0;
+      border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .stat-block:first-child{padding-top:0;}
+    .stat-block:last-child{border:none;padding-bottom:0;}
+    .stat-num{
+      font-size:46px;
+      font-weight:800;
+      letter-spacing:-0.04em;
+      line-height:1;
+      color:#8ebcff;
+    }
+    .stat-label{
+      font-size:11px;
+      color:rgba(255,255,255,0.38);
+      margin-top:6px;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+    }
+
+    .reviews{
+      position:relative;
+      z-index:10;
+      padding:90px 60px;
+      background:var(--panel);
+      border-top:1px solid rgba(255,255,255,0.06);
+    }
+    .reviews-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:1px;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.05);
+      margin-top:48px;
+    }
+    .r-card{
+      background:var(--panel-2);
+      padding:32px;
+      transition:background 0.2s;
+    }
+    .r-card:hover{background:#162746;}
+    .r-stars{
+      font-size:22px;
+      color:var(--gold);
+      letter-spacing:2px;
+      margin-bottom:16px;
+    }
+    .r-card q{
+      font-size:15px;
+      color:rgba(255,255,255,0.76);
+      line-height:1.9;
+      display:block;
+      margin-bottom:22px;
+      font-style:italic;
+    }
+    .r-meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .r-author{
+      font-size:16px;
+      color:#fff;
+      font-weight:600;
+    }
+    .r-source{
+      font-size:13px;
+      color:rgba(255,255,255,0.62);
+    }
+    .r-ratings{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px 26px;
+      margin-top:8px;
+    }
+    .r-rating{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      font-size:13px;
+      color:rgba(255,255,255,0.72);
+    }
+    .r-rating span:last-child{
+      color:var(--gold);
+      letter-spacing:1px;
+      white-space:nowrap;
+    }
+    .r-summary{
+      background:rgba(120,168,30,0.08);
+      border:1px solid rgba(120,168,30,0.18);
+      border-radius:12px;
+      padding:22px 24px;
+      margin-top:32px;
+      display:flex;
+      align-items:center;
+      gap:20px;
+    }
+    .r-summary-score{
+      font-size:40px;
+      font-weight:800;
+      color:var(--success);
+      letter-spacing:-0.03em;
+      flex-shrink:0;
+    }
+    .r-summary-text p{
+      font-size:14px;
+      color:rgba(255,255,255,0.72);
+      line-height:1.7;
+    }
+    .r-summary-text strong{color:#fff;}
+
+    .contact{
+      position:relative;
+      z-index:10;
+      padding:90px 60px;
+      background:#08111f;
+      border-top:1px solid rgba(255,255,255,0.06);
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:80px;
+    }
+    .contact h2{
+      font-size:36px;
+      font-weight:700;
+      letter-spacing:-0.03em;
+      margin-bottom:14px;
+    }
+    .contact>div:first-child p{
+      font-size:15px;
+      color:rgba(255,255,255,0.64);
+      line-height:1.8;
+      margin-bottom:36px;
+    }
+    .c-detail{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .c-icon{
+      width:36px;height:36px;
+      background:rgba(47,111,214,0.12);
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+    .c-icon svg{
+      width:16px;height:16px;
+      stroke:#8ebcff;
+      fill:none;
+      stroke-width:1.5;
+    }
+    .c-detail-text .label{
+      font-size:10px;
+      color:rgba(255,255,255,0.36);
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      margin-bottom:2px;
+    }
+    .c-detail-text .val{
+      font-size:14px;
+      color:rgba(255,255,255,0.86);
+    }
+    .form{display:flex;flex-direction:column;gap:12px;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .form input,.form textarea,.form select{
+      background:#10203a;
+      border:1px solid rgba(255,255,255,0.08);
+      color:#fff;
+      padding:13px 16px;
+      border-radius:8px;
+      font-size:14px;
+      font-family:inherit;
+      width:100%;
+      outline:none;
+      transition:border-color 0.2s, transform .2s ease;
+    }
+    .form input:focus,.form textarea:focus,.form select:focus{
+      border-color:rgba(47,111,214,0.45);
+      transform:translateY(-1px);
+    }
+    .form input::placeholder,.form textarea::placeholder{
+      color:rgba(255,255,255,0.22);
+    }
+    .form select option{background:#10203a;}
+    .form textarea{height:100px;resize:none;}
+    .form-submit{
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#fff;
+      padding:14px;
+      border:none;
+      border-radius:100px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      font-family:inherit;
+      letter-spacing:0.02em;
+    }
+    .form-submit:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(47,111,214,0.34);
+    }
+    .form-submit:active{transform:translateY(0) scale(0.98);}
+
+    footer{
+      position:relative;
+      z-index:10;
+      padding:26px 60px;
+      border-top:1px solid rgba(255,255,255,0.06);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:#08111f;
+    }
+    footer p{
+      font-size:12px;
+      color:rgba(255,255,255,0.22);
+      letter-spacing:0.03em;
+    }
+
+    @media(max-width:768px){
+      nav{padding:16px 20px;}
+      .nav-links{display:none;}
+      section{scroll-margin-top:84px;}
+
+      .logo img{height:34px;}
+      .logo-text{font-size:13px;}
+
+      .hero{
+        padding:100px 20px 40px;
+        min-height:92vh;
+      }
+      .hero h1{font-size:42px;line-height:0.98;}
+      .hero-sub{
+        font-size:15px;
+        line-height:1.7;
+        max-width:100%;
+      }
+
+      .btn-row{flex-direction:column;width:100%;}
+      .btn-primary,.btn-ghost{width:100%;text-align:center;}
+
+      .stats-bar{
+        grid-template-columns:repeat(2,1fr);
+        margin:40px 20px 0;
+      }
+
+      .trust-band{padding:28px 20px;gap:16px;}
+      .services,.reviews,.contact,.gallery,.map-section{padding:80px 20px;}
+      .services-grid,.reviews-grid,.gallery-grid,.map-grid{grid-template-columns:1fr;}
+      .emergency-band{flex-direction:column;padding:44px 20px;text-align:center;}
+      .why{grid-template-columns:1fr;}
+      .why-left{
+        padding:60px 20px;
+        border-right:none;
+        border-bottom:1px solid rgba(255,255,255,0.06);
+      }
+      .why-right{padding:60px 20px;}
+      .contact{
+        grid-template-columns:1fr;
+        gap:40px;
+        padding:60px 20px;
+      }
+      .form-row{grid-template-columns:1fr;}
+      .gallery-item,
+      .gallery-item img{min-height:220px;}
+      .r-card{padding:24px;}
+      .contact h2,.s-title,.why-left h2{font-size:30px;}
+      .nav-cta{padding:10px 18px;font-size:12px;}
+      footer{
+        flex-direction:column;
+        gap:8px;
+        padding:22px 20px;
+        text-align:center;
+      }
+      .r-ratings{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aurora-bg">
+    <div class="aurora-layer aurora-one"></div>
+    <div class="aurora-layer aurora-two"></div>
+    <div class="aurora-three"></div>
+    <div class="aurora-vignette"></div>
+  </div>
+
+  <nav>
+    <div class="logo">
+      <img src="logo.png" alt="The Glass Doctor logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="logo-fallback" style="display:none;">GD</div>
+      <div class="logo-text">The Glass Doctor<span>Glass & Glazing Specialists</span></div>
+    </div>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#gallery">Our Work</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#map">Location</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="tel:01244000000" class="nav-cta">Free Quote</a>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">Trusted Local Specialists</div>
+    <h1>Reliable Glass &<br><em>Glazing Experts</em><br>For Homes & Businesses</h1>
+    <p class="hero-sub">Professional glazing, repairs, doors, windows and bespoke glass solutions with fast quotes, clean workmanship and a reputation built on quality service.</p>
+    <div class="btn-row">
+      <a href="tel:01244000000" class="btn-primary">Get a Free Quote</a>
+      <a href="#gallery" class="btn-ghost">See Recent Work</a>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat-item highlight"><div class="n">5★</div><div class="l">Highly Rated</div></div>
+    <div class="stat-item"><div class="n">Fast</div><div class="l">Response Times</div></div>
+    <div class="stat-item"><div class="n">Local</div><div class="l">Trusted Service</div></div>
+    <div class="stat-item"><div class="n">Home & Trade</div><div class="l">Glass Solutions</div></div>
+  </div>
+
+  <div class="trust-band">
+    <div class="trust-badge">
+      <div class="trust-score">5★</div>
+      <div class="trust-copy">Trusted by customers for quality workmanship, punctuality and professional service.</div>
+    </div>
+    <a class="trust-btn" href="#" target="_blank" rel="noopener noreferrer">View Reviews</a>
+  </div>
+
+  <section class="services" id="services">
+    <div class="section-header">
+      <div class="s-label">What we offer</div>
+      <div class="s-title">Our Services</div>
+    </div>
+    <div class="services-grid">
+      <div class="s-card"><div class="s-num">01</div><h3>Double Glazing</h3><p>Energy-efficient double glazing installations and replacements for homes looking to improve warmth, security and comfort.</p></div>
+      <div class="s-card"><div class="s-num">02</div><h3>Doors & Windows</h3><p>Quality fitted doors and windows with a clean finish and practical advice to suit your property and budget.</p></div>
+      <div class="s-card"><div class="s-num">03</div><h3>Glass Repairs</h3><p>Broken panes, failed units and damaged glass repaired quickly and professionally with minimal disruption.</p></div>
+      <div class="s-card"><div class="s-num">04</div><h3>Bespoke Glass</h3><p>Custom glass solutions for interiors, mirrors, splashbacks and specialist residential requirements.</p></div>
+      <div class="s-card"><div class="s-num">05</div><h3>Conservatory Work</h3><p>Upgrades, repairs and glazing solutions for conservatories to improve light, insulation and finish.</p></div>
+      <div class="s-card"><div class="s-num">06</div><h3>Commercial Glazing</h3><p>Dependable glazing services for shops, offices and business premises with a focus on neat workmanship and reliability.</p></div>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div class="section-header">
+      <div class="s-label">Recent projects</div>
+      <div class="s-title">Our Work</div>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item"><img src="house.jpg" alt="Exterior glazing project"></div>
+      <div class="gallery-item"><img src="door.jpg" alt="Decorative front door glazing"></div>
+      <div class="gallery-item"><img src="mirror.jpg" alt="Large mirror installation"></div>
+      <div class="gallery-item"><img src="kitchen.jpg" alt="Kitchen mirror and splashback installation"></div>
+      <div class="gallery-item"><img src="window-light.jpg" alt="Interior window installation"></div>
+      <div class="gallery-item"><img src="window-work.jpg" alt="Window glazing work in progress"></div>
+    </div>
+  </section>
+
+  <div class="emergency-band">
+    <div>
+      <h2>Need a quick quote or repair?</h2>
+      <p>Get in touch for dependable glazing work carried out professionally and with care.</p>
+    </div>
+    <a href="tel:01244000000">Call Us Now</a>
+  </div>
+
+  <section class="why" id="about">
+    <div class="why-left">
+      <div class="s-label">Why choose us</div>
+      <h2>Professional. Friendly.<br>Trusted Locally.</h2>
+      <p>We focus on doing the job properly — turning up when we say we will, keeping things tidy, and delivering glazing work that customers feel confident recommending to others.</p>
+      <div class="trust-item"><div class="trust-dot"></div><span>Prompt service and reliable communication</span></div>
+      <div class="trust-item"><div class="trust-dot"></div><span>Professional workmanship with a clean finish</span></div>
+      <div class="trust-item"><div class="trust-dot"></div><span>Friendly, straightforward service from quote to completion</span></div>
+      <div class="trust-item"><div class="trust-dot"></div><span>Strong customer feedback across quality, punctuality and value</span></div>
+      <div class="trust-item"><div class="trust-dot"></div><span>Residential and commercial glazing solutions</span></div>
+    </div>
+    <div class="why-right">
+      <div class="stat-block"><div class="stat-num">5★</div><div class="stat-label">Customer review standard</div></div>
+      <div class="stat-block"><div class="stat-num">Fast</div><div class="stat-label">Quotes and response times</div></div>
+      <div class="stat-block"><div class="stat-num">Local</div><div class="stat-label">Trusted service area coverage</div></div>
+    </div>
+  </section>
+
+  <section class="reviews" id="reviews">
+    <div class="s-label">What customers say</div>
+    <div class="s-title">Recent Reviews</div>
+    <div class="reviews-grid">
+
+      <div class="r-card">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-meta">
+          <span class="r-author">Jenny</span>
+          <span class="r-source">27th June 2025</span>
+        </div>
+        <q>"Turned up when they said they would prompt service matched existing lead work up brilliantly would recommend this company to anyone."</q>
+        <div class="r-ratings">
+          <div class="r-rating"><span>Initial impression</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Punctuality</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Cleanliness</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Quality</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Value</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Overall opinion</span><span>★★★★★</span></div>
+        </div>
+      </div>
+
+      <div class="r-card">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-meta">
+          <span class="r-author">Lorraine</span>
+          <span class="r-source">18th June 2025</span>
+        </div>
+        <q>"We couldnt be more pleased with the quality and professionalism of this Company. On time, professional, friendly - nothing was too much trouble. There are not that many companies I can speak about in such glowing terms. Lorraine and Mike"</q>
+        <div class="r-ratings">
+          <div class="r-rating"><span>Initial impression</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Punctuality</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Cleanliness</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Quality</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Value</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Overall opinion</span><span>★★★★★</span></div>
+        </div>
+      </div>
+
+      <div class="r-card">
+        <div class="r-stars">★★★★★</div>
+        <div class="r-meta">
+          <span class="r-author">Doreen</span>
+          <span class="r-source">16th June 2025</span>
+        </div>
+        <q>"Pleasant,friendly yet professional carried out the work quickly I would absolutely recommend to anyone else."</q>
+        <div class="r-ratings">
+          <div class="r-rating"><span>Initial impression</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Punctuality</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Cleanliness</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Quality</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Value</span><span>★★★★★</span></div>
+          <div class="r-rating"><span>Overall opinion</span><span>★★★★★</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="r-summary">
+      <div class="r-summary-score">5★</div>
+      <div class="r-summary-text">
+        <p><strong>Consistently praised for quality, punctuality and professionalism.</strong> The strongest pattern across recent reviews is that customers feel looked after from first contact through to completion.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section" id="map">
+    <div class="section-header">
+      <div class="s-label">Find us</div>
+      <div class="s-title">Location & Coverage</div>
+    </div>
+
+    <div class="map-grid">
+      <div class="map-card">
+        <iframe
+          src="https://www.google.com/maps?q=Deeside&z=11&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <div class="location-card">
+        <h3>Serving customers locally with fast, reliable glazing support.</h3>
+        <p>Whether it’s repairs, replacement glazing or a full installation, having a clear location and easy contact path helps customers act faster and enquire with confidence.</p>
+
+        <div class="location-meta">
+          <div><strong>Based in:</strong> Deeside</div>
+          <div><strong>Service area:</strong> Local surrounding areas</div>
+          <div><strong>Need directions?</strong> Call ahead and we’ll help point you the right way.</div>
+        </div>
+
+        <a class="trust-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div>
+      <div class="s-label">Get in touch</div>
+      <h2>Ready for a quote?</h2>
+      <p>Get in touch today and we’ll help you with repairs, replacement glazing, doors, windows or bespoke glass work.</p>
+
+      <div class="c-detail">
+        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 010 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg></div>
+        <div class="c-detail-text"><div class="label">Phone</div><div class="val">01244 000 000</div></div>
+      </div>
+
+      <div class="c-detail">
+        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="c-detail-text"><div class="label">Email</div><div class="val">info@theglassdoctor.org</div></div>
+      </div>
+
+      <div class="c-detail">
+        <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div class="c-detail-text"><div class="label">Area</div><div class="val">Deeside & surrounding areas</div></div>
+      </div>
+    </div>
+
+    <div class="form">
+      <div class="form-row">
+        <input type="text" placeholder="Your name">
+        <input type="tel" placeholder="Phone number">
+      </div>
+      <input type="email" placeholder="Email address">
+      <input type="text" placeholder="Your postcode">
+      <select>
+        <option value="" disabled selected>What do you need?</option>
+        <option>Double Glazing</option>
+        <option>Doors & Windows</option>
+        <option>Glass Repair</option>
+        <option>Bespoke Glass</option>
+        <option>Commercial Glazing</option>
+        <option>Not sure — need advice</option>
+      </select>
+      <textarea placeholder="Any additional details..."></textarea>
+      <button class="form-submit">Send My Enquiry</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 The Glass Doctor · Glass & Glazing Specialists</p>
+    <p>01244 000 000 · info@theglassdoctor.org</p>
+  </footer>
+
+</body>
+</html>
